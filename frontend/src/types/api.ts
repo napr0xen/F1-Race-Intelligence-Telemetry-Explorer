@@ -39,3 +39,32 @@ export interface Compare {
   telemetry: Telemetry[]
   unavailable: { code: string; reason: string }[]
 }
+export interface ModelInfo {
+  available: boolean; message: string | null; model_type: string | null; version: string | null; trained_at: string | null
+  val_mae: number | null; val_rmse: number | null; test_mae: number | null; test_rmse: number | null; test_r2: number | null
+  train_events: number | null; val_events: number | null; test_events: number | null
+  reference_test_mae?: number | null
+  forecast_mae?: number | null; forecast_reference_mae?: number | null
+}
+export interface TyreLap {
+  lap: number; tyre_age: number | null; time: number | null; excluded: string | null
+  observed_penalty: number | null; predicted_time: number | null; predicted_penalty: number | null
+}
+export interface TyreStint {
+  driver: string; team: string; team_color: string | null; stint: number; compound: string | null; fresh: boolean | null
+  start_lap: number; end_lap: number; start_age: number | null; end_age: number | null; valid_laps: number
+  avg_lap: number | null; best_lap: number | null; observed_slope: number | null; est_rate: number | null
+  est_penalty: number | null; supported: boolean; laps: TyreLap[]
+}
+export interface TyreMeta { message: string | null; in_training: boolean }
+export interface TyreAnalysis { meta: TyreMeta; model: ModelInfo; stints: TyreStint[]; curves: { compound: string; age: number[]; penalty: number[] }[] }
+export interface TyrePredictions {
+  model: ModelInfo; driver: string; stint: number; compound: string; from_lap: number; current_age: number; rate: number; cumulative_penalty: number
+  predictions: { lap: number; tyre_age: number; predicted_time: number; penalty: number; lower: number | null; upper: number | null; actual_time: number | null; extrapolated: boolean }[]
+  warnings: string[]
+}
+export interface TyreComparison {
+  meta: TyreMeta; model: ModelInfo
+  drivers: { code: string; name: string; team: string; team_color: string | null; stints: TyreStint[] }[]
+  unavailable: { code: string; reason: string }[]
+}

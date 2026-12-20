@@ -16,6 +16,8 @@ export function lines(codes: string[], drivers: { code: string; team: string; te
   })
 }
 
+export const COMPOUNDS: Record<string, string> = { SOFT: '#ef4444', MEDIUM: '#facc15', HARD: '#e4e4e7', INTERMEDIATE: '#22c55e', WET: '#3b82f6' }
+
 const lapAxis: Partial<Layout> = { xaxis: { title: { text: 'Lap' } } }
 
 export function LapTimeChart({ laps, series }: { laps: Lap[]; series: Line[] }) {

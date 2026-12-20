@@ -122,7 +122,7 @@ def session(year: int, rnd: int, code: str):
 def _load(year: int, rnd: int, code: str):
     try:
         s = fastf1.get_session(year, rnd, code)
-        s.load(laps=True, telemetry=True, weather=False, messages=True)
+        s.load(laps=True, telemetry=True, weather=True, messages=True)
         results = s.results
     except ValueError:
         log.info("session %s/%s/%s not found", year, rnd, code, exc_info=True)

@@ -6,3 +6,6 @@ numpy
 pydantic
 pytest
 httpx
+scikit-learn
+xgboost
+joblib

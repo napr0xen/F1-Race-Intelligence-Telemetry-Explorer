@@ -6,12 +6,13 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.errors import ApiError
-from app.routes import catalog, sessions
+from app.routes import catalog, sessions, tyre
 
 log = logging.getLogger(__name__)
 app = FastAPI(title="ApexLap")
 app.include_router(catalog.router)
 app.include_router(sessions.router)
+app.include_router(tyre.router)
 
 
 def envelope(status: int, code: str, message: str) -> JSONResponse:

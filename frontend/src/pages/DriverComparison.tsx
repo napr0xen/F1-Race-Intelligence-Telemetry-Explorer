@@ -5,9 +5,7 @@ import { formatTime } from '../services/format'
 import type { Compare, Drivers, Lap, Laps } from '../types/api'
 import Chart from '../components/Chart'
 import { Empty, Load, Select, Table, TeamName } from '../components/ui'
-import { LapTimeChart, PositionChart, TelemetryCharts, lines } from '../components/charts'
-
-const COMPOUNDS: Record<string, string> = { SOFT: '#ef4444', MEDIUM: '#facc15', HARD: '#e4e4e7', INTERMEDIATE: '#22c55e', WET: '#3b82f6' }
+import { COMPOUNDS, LapTimeChart, PositionChart, TelemetryCharts, lines } from '../components/charts'
 
 export default function DriverComparison({ base }: { base: string }) {
   const drivers = useFetch<Drivers>(`${base}/drivers`)

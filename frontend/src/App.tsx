@@ -5,8 +5,9 @@ import { Empty, ErrorBox, Select } from './components/ui'
 import RaceOverview from './pages/RaceOverview'
 import LapExplorer from './pages/LapExplorer'
 import DriverComparison from './pages/DriverComparison'
+import TyreIntelligence from './pages/TyreIntelligence'
 
-const TABS = ['Race Overview', 'Lap Explorer', 'Driver Comparison'] as const
+const TABS = ['Race Overview', 'Lap Explorer', 'Driver Comparison', 'Tyre Intelligence'] as const
 
 export default function App() {
   const [yearChoice, setYear] = useState<number>()
@@ -61,7 +62,8 @@ export default function App() {
           // Keyed by session so page-level selections reset with it.
           : tab === 'Race Overview' ? <RaceOverview key={base} base={base} overview={overview} />
           : tab === 'Lap Explorer' ? <LapExplorer key={base} base={base} />
-          : <DriverComparison key={base} base={base} />}
+          : tab === 'Driver Comparison' ? <DriverComparison key={base} base={base} />
+          : <TyreIntelligence key={base} base={base} event={overview.data?.event.name} />}
       </main>
     </div>
   )

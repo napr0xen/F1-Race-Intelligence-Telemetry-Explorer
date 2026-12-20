@@ -9,3 +9,5 @@ __pycache__/
 .DS_Store
 /occ-files/
 /tests/
+/ml-data/
+/models/

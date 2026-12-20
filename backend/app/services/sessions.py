@@ -8,8 +8,8 @@ from app.services import transform as t
 log = logging.getLogger(__name__)
 
 NO_LAPS_NO_AUTH = (
-    "Only the classification is available. Live timing data needs an F1 account: set F1_USERNAME and "
-    "F1_PASSWORD on the server and restart it, or pick an event that is already cached."
+    "Only the classification is available. Timing data for this session is not cached or publicly "
+    "mirrored: set F1_USERNAME and F1_PASSWORD (an F1 account) on the server and restart it."
 )
 
 NO_LAPS_AUTH = (
