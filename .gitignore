@@ -1,0 +1,11 @@
+.fastf1-cache/
+node_modules/
+.venv/
+dist/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.DS_Store
+/occ-files/
+/tests/

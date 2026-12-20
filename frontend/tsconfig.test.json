@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"],
+    "paths": { "*": ["./node_modules/@types/*", "./node_modules/*"] }
+  },
+  "include": ["src", "vitest.setup.ts", "../tests/frontend"]
+}

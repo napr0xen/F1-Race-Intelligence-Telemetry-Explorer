@@ -1,0 +1,105 @@
+# ApexLap
+
+F1 race intelligence and telemetry explorer: browse a session, inspect it lap by lap, and compare up to four drivers from any constructor. Built on [FastF1](https://docs.fastf1.dev/).
+
+> Unofficial project. FastF1 is a community project; neither it nor ApexLap is affiliated with Formula 1, the FIA or any team.
+
+## Features
+
+- **Race Overview**: summary, classification, lap-time progression, driver and constructor pace.
+- **Lap Explorer**: team → driver → lap filtering, sectors, tyres, stints, pit laps, single-driver telemetry.
+- **Driver Comparison**: 2–4 drivers, lap and position progression, sector bests, tyre stints, speed/throttle/brake/gear overlays against distance.
+
+## Stack and architecture
+
+React, TypeScript, Vite, Tailwind, Plotly · Python, FastAPI, FastF1, pandas.
+
+```
+Browser ──/api──> Vite proxy ──> FastAPI routes ──> services ──> loader.py ──> FastF1
+                                   (JSON-safe transforms)        (memory LRU)    ├─ .fastf1-cache/
+                                                                                 └─ F1 live timing / Jolpica
+```
+
+The API is described in `occ-files/backend/API_CONTRACTS.md`.
+
+## Install
+
+Needs Python 3.10+ (tested on 3.12) and Node.js 20.19+ (tested on 26).
+
+```bash
+python3 -m venv backend/.venv
+```
+
+```bash
+backend/.venv/bin/pip install -r backend/requirements.txt
+```
+
+```bash
+npm --prefix frontend install
+```
+
+## Run
+
+Backend, in one terminal from the repository root:
+
+```bash
+backend/.venv/bin/uvicorn app.main:app --app-dir backend --port 8000
+```
+
+Frontend, in a second terminal:
+
+```bash
+npm --prefix frontend run dev
+```
+
+Open the address Vite prints (normally http://localhost:5173).
+
+## FastF1 authentication
+
+The F1 live timing service rejects anonymous requests (HTTP 401, checked 2026-12-20). Without an F1 account you get:
+
+- Season, event and classification data for any season.
+- Laps and telemetry **only for sessions already in the local cache** (marked "cached" in the Grand Prix list).
+
+To load other sessions, export your own F1 account login before starting the backend:
+
+```bash
+export F1_USERNAME='you@example.com'
+```
+
+```bash
+read -rs F1_PASSWORD && export F1_PASSWORD
+```
+
+The app does not read `.env` files; `.env.example` only lists the variables. Never commit credentials. Authenticated loading has not been tested in this project.
+
+## Data notes
+
+- Lap timing and telemetry exist from 2018 onwards, subject to what F1 published for the session.
+- Missing values show as "—". Nothing is estimated.
+- Average lap uses valid laps only: timed, not deleted, not lap 1, not a pit in/out lap, green track.
+- Per-lap position is as timed on track, so it can differ from the official result after a penalty or disqualification.
+- No time-delta chart: the samples are not aligned well enough for a reliable one.
+- The first load of a session downloads data and can take a while; later loads use the cache.
+
+## Tests
+
+All tests live in `tests/` and use synthetic fixtures (no network).
+
+```bash
+backend/.venv/bin/python -m pytest
+```
+
+```bash
+npm --prefix frontend test
+```
+
+```bash
+npm --prefix frontend run build
+```
+
+Optional smoke test against real data (needs the 2024 Belgian GP race in `.fastf1-cache/` or F1 credentials, and port 8000 free):
+
+```bash
+./tests/scripts/smoke.sh
+```
