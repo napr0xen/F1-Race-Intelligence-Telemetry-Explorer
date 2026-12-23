@@ -20,7 +20,7 @@ Browser ──/api──> Vite proxy ──> FastAPI routes ──> services ─
                                                                                  └─ F1 live timing / Jolpica
 ```
 
-The API is described in `occ-files/backend/API_CONTRACTS.md`.
+The API is described in [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md).
 
 ## Install
 
@@ -93,24 +93,19 @@ cd backend && .venv/bin/python -m app.ml.evaluate
 
 `data_collection --offline` uses only the cache. Outputs go to `ml-data/` and `models/` (both gitignored). macOS may need `brew install libomp` for XGBoost.
 
-Results on 2026-12-20 (28 races with usable dry stints: 2021, part of 2022 and the 2024 Belgian GP; 16 train, 6 validation, 6 test; error in seconds per lap on unseen test races):
+Results on 2026-12-20: 45 races (all of 2021 and 2022, plus the 2024 Belgian GP), 36,214 clean laps; split by whole race into 23 training, 9 validation and 8 test (42 races had usable dry stints). Error in seconds per lap on test races; lower is better.
 
-| Model | Test MAE |
-|---|---|
-| XGBoost (selected on validation) | 1.03 |
-| Ridge | 1.31 |
-| No tyre model (stint pace + fuel trend) | 0.93 |
-| Opening stint pace carried forward | 1.13 |
+Forecasting 1-10 laps ahead from the last three clean laps, as the app does:
 
-The table above forecasts each stint from its first three clean laps. The app instead re-anchors on the **last three clean laps** before the chosen lap, which is much more accurate (1-10 laps ahead, unseen races):
-
-| Forecast | Validation MAE | Test MAE |
+| Test set | Tyre model | No tyre model |
 |---|---|---|
-| Tyre model, last 3 laps (used by the app) | 0.58 | 0.68 |
-| No tyre model, last 3 laps | 0.66 | 0.65 |
-| Tyre model, first 3 laps | 0.91 | 1.10 |
+| Current model, its 8 test races | 0.71 | 0.69 |
+| Previous model (16 training races), 14 races it had never seen | 0.60 | 0.68 |
+| Previous model, its 6 test races | 0.68 | 0.65 |
 
-**The tyre model has still not been shown to beat using no tyre model**: it wins on validation races and loses slightly on test races. Uncertainty bands covered 70% of test forecasts against a nominal 80%.
+**The tyre model has not been shown to beat using no tyre model consistently.** It did better on the 14 unseen races (11 of 14), with a margin that still includes zero, and about the same or slightly worse on the test sets. Uncertainty bands covered 68% of test forecasts against a nominal 80%.
+
+Forecasting a whole stint from its first three laps (model comparison): XGBoost 0.99, Ridge 1.18, no tyre model 0.97, opening pace carried forward 1.05.
 
 ## Data notes
 
