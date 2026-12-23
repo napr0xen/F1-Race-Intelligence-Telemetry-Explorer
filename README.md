@@ -4,6 +4,12 @@ F1 race intelligence and telemetry explorer: browse a session, inspect it lap by
 
 > Unofficial project. FastF1 is a community project; neither it nor ApexLap is affiliated with Formula 1, the FIA or any team.
 
+**[▶ Try the live demo](https://napr0xen.github.io/F1-Race-Intelligence-Telemetry-Explorer/)** (runs in your browser, no sign-up): the 2021 Bahrain Grand Prix. Lap, comparison and tyre views cover HAM, VER, BOT and NOR.
+
+[![ApexLap race overview](https://raw.githubusercontent.com/napr0xen/F1-Race-Intelligence-Telemetry-Explorer/phase-2/docs/demo/race-overview.png)](https://napr0xen.github.io/F1-Race-Intelligence-Telemetry-Explorer/)
+
+The demo is built from the `phase-2` branch.
+
 ## Features
 
 - **Race Overview**: summary, classification, lap-time progression, driver and constructor pace.
