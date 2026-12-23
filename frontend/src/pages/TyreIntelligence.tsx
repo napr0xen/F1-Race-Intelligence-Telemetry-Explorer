@@ -201,7 +201,7 @@ function Comparison({ base, codes }: { base: string; codes: string[] }) {
           {codes.map((c) => {
             const on = selected.includes(c)
             return (
-              <label key={c} className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors duration-150 hover:bg-zinc-800/60 has-disabled:opacity-40">
+              <label key={c} className="flex min-h-10 items-center gap-2 rounded-md px-1.5 py-1 transition-colors md:min-h-0 duration-150 hover:bg-zinc-800/60 has-disabled:opacity-40">
                 <input type="checkbox" className="accent-red-600" checked={on} disabled={!on && selected.length >= 4}
                   onChange={() => setSelected(on ? selected.filter((x) => x !== c) : [...selected, c])} />
                 {c}

@@ -25,7 +25,7 @@ body { @apply bg-zinc-950 font-sans text-sm leading-5 text-zinc-200 antialiased;
 
 select {
   appearance: none;
-  height: 2.25rem;
+  height: 2.75rem; /* 44px touch target; compact on larger screens */
   min-width: 6rem;
   padding: 0 1.75rem 0 0.75rem;
   border: 1px solid var(--color-zinc-800);
@@ -34,9 +34,14 @@ select {
   color: var(--color-zinc-200);
   transition: border-color 150ms var(--ease-out-expo), background-color 150ms var(--ease-out-expo);
 }
+@media (min-width: 768px) { select { height: 2.25rem; } }
 select:hover:not(:disabled) { border-color: var(--color-zinc-700); }
 select:disabled { opacity: 0.5; }
 input[type='checkbox'] { accent-color: var(--color-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 
 @layer base {
   * { scrollbar-width: thin; scrollbar-color: var(--color-zinc-700) transparent; }

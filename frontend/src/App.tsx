@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { useFetch } from './services/api'
 import type { Event, Overview, Session } from './types/api'
 import { Empty, ErrorBox, Notice, Select } from './components/ui'
@@ -14,6 +14,16 @@ export default function App() {
   const [roundChoice, setRound] = useState<number>()
   const [codeChoice, setCode] = useState<string>()
   const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0])
+  const tabButtons = useRef<(HTMLButtonElement | null)[]>([])
+  // Arrow keys move between tabs, as the ARIA tabs pattern expects.
+  const onTabKey = (e: KeyboardEvent, i: number) => {
+    const last = TABS.length - 1
+    const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    setTab(TABS[next])
+    tabButtons.current[next]?.focus()
+  }
 
   const seasons = useFetch<{ seasons: number[]; default?: number }>('/api/seasons')
   const year = yearChoice ?? seasons.data?.default ?? seasons.data?.seasons[0]
@@ -34,12 +44,13 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col px-4 md:px-8">
-      <header className="flex flex-wrap items-end gap-x-3 gap-y-2 border-b border-zinc-800 py-4">
-        <div className="mr-auto text-lg font-semibold tracking-tight">Apex<span className="text-accent">Lap</span></div>
+      <a href="#view" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-md focus:bg-zinc-900 focus:px-3 focus:py-2">Skip to content</a>
+      <header className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-b border-zinc-800 py-4 md:flex md:flex-wrap md:gap-y-2">
+        <div className="col-span-2 text-lg font-semibold tracking-tight md:col-span-1 md:mr-auto">Apex<span className="text-accent">Lap</span></div>
         <Select label="Season" value={year ?? ''} disabled={!seasons.data}
           onChange={(v) => { setYear(Number(v)); setRound(undefined); setCode(undefined) }}
           options={(seasons.data?.seasons ?? []).map((y) => ({ value: y, label: String(y) }))} />
-        <Select label="Grand Prix" value={round ?? ''} disabled={!events.data}
+        <Select label="Grand Prix" className="order-last col-span-2 md:order-none md:col-span-1" value={round ?? ''} disabled={!events.data}
           onChange={(v) => { setRound(Number(v)); setCode(undefined) }}
           options={list.map((e) => ({ value: e.round, label: `${e.round}. ${e.name}${e.cached ? ' (cached)' : ''}` }))} />
         <Select label="Session" value={code ?? ''} disabled={!sessions.data} onChange={setCode}
@@ -56,15 +67,17 @@ export default function App() {
       {message && <div className="mb-4"><Notice>{message}</Notice></div>}
 
       <div role="tablist" aria-label="Views" className="mb-5 flex gap-1 overflow-x-auto border-b border-zinc-800 [scrollbar-width:none]">
-        {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 font-medium transition-colors duration-150 ${tab === t ? 'border-accent text-zinc-100' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}>
+        {TABS.map((t, i) => (
+          <button key={t} id={`tab-${i}`} ref={(el) => { tabButtons.current[i] = el }} type="button" role="tab"
+            aria-selected={tab === t} aria-controls="view" tabIndex={tab === t ? 0 : -1}
+            onClick={() => setTab(t)} onKeyDown={(e) => onTabKey(e, i)}
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-3 font-medium md:py-2 transition-colors duration-150 ${tab === t ? 'border-accent text-zinc-100' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}>
             {t}
           </button>
         ))}
       </div>
 
-      <main role="tabpanel" aria-label={tab} className="flex-1 pb-12">
+      <main id="view" role="tabpanel" aria-labelledby={`tab-${TABS.indexOf(tab)}`} tabIndex={-1} className="flex-1 pb-12 outline-none">
         {error ? <ErrorBox message={error} />
           : !base ? (events.data && !list.length) || (sessions.data && !codes.length)
             ? <Empty>No sessions available.</Empty>

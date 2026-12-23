@@ -1,13 +1,13 @@
 import { useId, type ReactNode } from 'react'
 import type { Fetched } from '../services/api'
 
-export function Select({ label, value, onChange, options, disabled }: {
+export function Select({ label, value, onChange, options, disabled, className = '' }: {
   label: string; value: string | number; onChange: (v: string) => void
-  options: { value: string | number; label: string }[]; disabled?: boolean
+  options: { value: string | number; label: string }[]; disabled?: boolean; className?: string
 }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${className}`}>
       <label htmlFor={id} className="text-xs text-zinc-400">{label}</label>
       <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -93,7 +93,7 @@ const COLS = { 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5' } a
 
 /** A row of facts divided by hairlines. Pass the exact column count so no cell is left over. */
 export const Facts = ({ cols, children }: { cols: keyof typeof COLS; children: ReactNode }) => (
-  <div className={`grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 ${COLS[cols]}`}>
+  <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 [&>:last-child:nth-child(odd)]:col-span-2 md:[&>:last-child:nth-child(odd)]:col-span-1 ${COLS[cols]}`}>
     {children}
   </div>
 )

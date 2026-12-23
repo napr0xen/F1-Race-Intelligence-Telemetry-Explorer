@@ -65,7 +65,7 @@ export default function RaceOverview({ base, overview }: { base: string; overvie
                             return (
                               <button key={d.code} type="button" aria-pressed={on}
                                 onClick={() => setPicked(on ? selected.filter((c) => c !== d.code) : [...selected, d.code])}
-                                className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors duration-150 ${on ? 'border-zinc-600 bg-zinc-800 text-zinc-100' : 'border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'}`}>
+                                className={`inline-flex h-10 items-center gap-1.5 rounded-md border px-3 text-xs md:h-7 md:px-2 transition-colors duration-150 ${on ? 'border-zinc-600 bg-zinc-800 text-zinc-100' : 'border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'}`}>
                                 <span aria-hidden className="size-1.5 rounded-[1px]" style={{ background: d.team_color ?? GREY }} />
                                 {d.code}
                               </button>

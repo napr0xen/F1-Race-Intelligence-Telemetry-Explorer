@@ -9,7 +9,8 @@ export default defineConfig({
   resolve: {
     dedupe: ['react', 'react-dom', 'vitest', '@testing-library/react', '@testing-library/user-event', '@testing-library/jest-dom', '@testing-library/dom'],
   },
-  server: { proxy: { '/api': 'http://127.0.0.1:8000' }, fs: { allow: ['..'] } },
+  // API_URL lets the dev server reach a backend that is not on the default port.
+  server: { proxy: { '/api': process.env.API_URL ?? 'http://127.0.0.1:8000' }, fs: { allow: ['..'] } },
   test: {
     dir: '../tests/frontend',
     environment: 'jsdom',
