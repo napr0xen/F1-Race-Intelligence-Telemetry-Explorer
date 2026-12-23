@@ -39,8 +39,11 @@ select:hover:not(:disabled) { border-color: var(--color-zinc-700); }
 select:disabled { opacity: 0.5; }
 input[type='checkbox'] { accent-color: var(--color-accent); }
 
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-enter { animation: enter 260ms var(--ease-out-expo) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 @layer base {

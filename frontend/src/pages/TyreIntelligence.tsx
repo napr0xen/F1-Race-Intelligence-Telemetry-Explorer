@@ -5,7 +5,8 @@ import { DASH, formatTime, orDash } from '../services/format'
 import type { ModelInfo, TyreAnalysis, TyreComparison, TyrePredictions, TyreStint } from '../types/api'
 import Chart from '../components/Chart'
 import { COMPOUNDS } from '../components/charts'
-import { Card, Empty, Facts, Load, Notice, Select, Table, TeamName } from '../components/ui'
+import StrategyChart from '../components/StrategyChart'
+import { Card, Empty, Facts, Load, Notice, Select, Table, TeamName, Tyre } from '../components/ui'
 
 const DRY = ['SOFT', 'MEDIUM', 'HARD']
 // Fixed palette: team colours would make teammates indistinguishable.
@@ -89,7 +90,7 @@ function Tyres({ base, data }: { base: string; data: TyreAnalysis }) {
       <Facts cols={4}>
         <Card label="Driver" value={driver} />
         <Card label="Constructor" value={<TeamName name={stint.team} color={stint.team_color} />} />
-        <Card label="Compound" value={orDash(stint.compound)} />
+        <Card label="Compound" value={<Tyre compound={stint.compound} />} />
         <Card label="Tyre stint" value={stint.stint} />
         <Card label="Current tyre age" value={stint.end_age == null ? DASH : `${stint.end_age} laps`} />
         <Card label="Est. degradation rate" value={num(stint.est_rate, ' s per lap of tyre age')} />
@@ -99,11 +100,15 @@ function Tyres({ base, data }: { base: string; data: TyreAnalysis }) {
       {model.available && meta.in_training && <Warning text="The model was trained on this event, so its fit here overstates accuracy on unseen races." />}
       {!stint.supported && <Warning text="Insufficient data: this stint does not support estimates or predictions (wet tyres, too few clean laps, or unsupported compound)." />}
 
+      <StrategyChart title={`${driver} race strategy`} totalLaps={Math.max(...stints.map((s) => s.end_lap))}
+        rows={[{ code: driver, stints: own.map((s) => ({ stint: s.stint, compound: s.compound, start: s.start_lap, end: s.end_lap })) }]}
+        selected={{ code: driver, stint: stint.stint }} onPick={(_, n) => setStint(n)} />
+
       <Chart title="Degradation curves" data={curveData} layout={PENALTY_AXES} />
 
       <Table title={`${driver} stints`}
         head={['Stint', 'Compound', 'Laps', 'Tyre age', 'Valid laps', 'Avg lap', 'Best lap', 'Observed slope (s/lap)', 'Est. rate (s/lap)', 'Est. penalty (s)']}
-        rows={own.map((s) => [s.stint, orDash(s.compound), range(s.start_lap, s.end_lap), range(s.start_age, s.end_age), s.valid_laps,
+        rows={own.map((s) => [s.stint, <Tyre compound={s.compound} />, range(s.start_lap, s.end_lap), range(s.start_age, s.end_age), s.valid_laps,
           formatTime(s.avg_lap), formatTime(s.best_lap), num(s.observed_slope), num(s.est_rate), num(s.est_penalty)])} />
       <Chart title="Stint lap times: observed vs predicted" data={lapData} layout={axes('Lap', 'Lap time (s)')} />
 
@@ -240,7 +245,7 @@ function ComparisonResult({ result, selected }: { result: TyreComparison; select
       )}
       <Table title="Compared stints"
         head={['Driver', 'Constructor', 'Stint', 'Compound', 'Laps', 'Tyre age', 'Valid laps', 'Avg lap', 'Observed slope (s/lap)', 'Est. rate (s/lap)', 'Est. penalty (s)']}
-        rows={drivers.flatMap((d) => d.stints.map((s) => [d.code, <TeamName name={d.team} color={d.team_color} />, s.stint, orDash(s.compound),
+        rows={drivers.flatMap((d) => d.stints.map((s) => [d.code, <TeamName name={d.team} color={d.team_color} />, s.stint, <Tyre compound={s.compound} />,
           range(s.start_lap, s.end_lap), range(s.start_age, s.end_age), s.valid_laps, formatTime(s.avg_lap), num(s.observed_slope), num(s.est_rate), num(s.est_penalty)]))} />
       <Chart title="Driver stint comparison" data={data}
         layout={model.available ? PENALTY_AXES : axes('Tyre Age (Laps)', 'Observed lap time (s)')} />

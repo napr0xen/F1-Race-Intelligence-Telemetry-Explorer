@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useFetch } from '../services/api'
 import { formatTime, orDash } from '../services/format'
 import type { Driver, Drivers, Lap, Laps, Telemetry } from '../types/api'
-import { Card, Empty, Facts, Load, Select, Table, TeamName } from '../components/ui'
+import { Card, Empty, Facts, Load, Select, Table, TeamName, Tyre } from '../components/ui'
 import { LapTimeChart, TelemetryCharts, lines } from '../components/charts'
 
 const LAP_HEAD = ['Lap', 'Time', 'S1', 'S2', 'S3', 'Compound', 'Tyre life', 'Stint', 'Pit']
@@ -62,14 +62,14 @@ function Explorer({ base, info, laps }: { base: string; info: Drivers; laps: Lap
           </Facts>
           <Table title={`${driver.code} lap by lap`} head={LAP_HEAD}
             rows={own.map((l) => [l.lap, formatTime(l.time), formatTime(l.s1), formatTime(l.s2), formatTime(l.s3),
-              orDash(l.compound), orDash(l.tyre_life), orDash(l.stint), pit(l)])} />
+              <Tyre compound={l.compound} />, orDash(l.tyre_life), orDash(l.stint), pit(l)])} />
         </section>
       )}
 
       <Table title={`All drivers, lap ${lap}`}
         head={['Driver', 'Team', 'Lap', 'Time', 'S1', 'S2', 'S3', 'Pos', 'Compound', 'Tyre life', 'Stint', 'Pit in']}
         rows={rows.map((l) => [l.driver, l.team, l.lap, formatTime(l.time), formatTime(l.s1), formatTime(l.s2), formatTime(l.s3),
-          orDash(l.position), orDash(l.compound), orDash(l.tyre_life), orDash(l.stint), l.pit_in ? 'Yes' : 'No'])} />
+          orDash(l.position), <Tyre compound={l.compound} />, orDash(l.tyre_life), orDash(l.stint), l.pit_in ? 'Yes' : 'No'])} />
 
       <LapTimeChart laps={laps} series={lines(charted, info.drivers)} />
 

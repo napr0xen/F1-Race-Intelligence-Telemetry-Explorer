@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useFetch } from './services/api'
 import type { Event, Overview, Session } from './types/api'
 import { Empty, ErrorBox, Notice, Select } from './components/ui'
@@ -15,6 +15,17 @@ export default function App() {
   const [codeChoice, setCode] = useState<string>()
   const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0])
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([])
+  const [bar, setBar] = useState({ left: 0, width: 0 })
+  // The underline slides to the selected tab, and follows it when the window is resized.
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = tabButtons.current[TABS.indexOf(tab)]
+      if (el) setBar({ left: el.offsetLeft, width: el.offsetWidth })
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [tab])
   // Arrow keys move between tabs, as the ARIA tabs pattern expects.
   const onTabKey = (e: KeyboardEvent, i: number) => {
     const last = TABS.length - 1
@@ -46,7 +57,12 @@ export default function App() {
     <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col px-4 md:px-8">
       <a href="#view" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-md focus:bg-zinc-900 focus:px-3 focus:py-2">Skip to content</a>
       <header className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-b border-zinc-800 py-4 md:flex md:flex-wrap md:gap-y-2">
-        <div className="col-span-2 text-lg font-semibold tracking-tight md:col-span-1 md:mr-auto">Apex<span className="text-accent">Lap</span></div>
+        <div className="col-span-2 flex items-center gap-2 text-lg font-semibold tracking-tight md:col-span-1 md:mr-auto">
+          <svg aria-hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 19h6c4 0 5-5 2-7-3-2-1-7 4-7h6" />
+          </svg>
+          <span>Apex<span className="text-accent">Lap</span></span>
+        </div>
         <Select label="Season" value={year ?? ''} disabled={!seasons.data}
           onChange={(v) => { setYear(Number(v)); setRound(undefined); setCode(undefined) }}
           options={(seasons.data?.seasons ?? []).map((y) => ({ value: y, label: String(y) }))} />
@@ -66,18 +82,20 @@ export default function App() {
       </div>
       {message && <div className="mb-4"><Notice>{message}</Notice></div>}
 
-      <div role="tablist" aria-label="Views" className="mb-5 flex gap-1 overflow-x-auto border-b border-zinc-800 [scrollbar-width:none]">
+      <div role="tablist" aria-label="Views" className="relative mb-5 flex gap-1 overflow-x-auto border-b border-zinc-800 [scrollbar-width:none]">
         {TABS.map((t, i) => (
           <button key={t} id={`tab-${i}`} ref={(el) => { tabButtons.current[i] = el }} type="button" role="tab"
             aria-selected={tab === t} aria-controls="view" tabIndex={tab === t ? 0 : -1}
             onClick={() => setTab(t)} onKeyDown={(e) => onTabKey(e, i)}
-            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-3 font-medium md:py-2 transition-colors duration-150 ${tab === t ? 'border-accent text-zinc-100' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}>
+            className={`whitespace-nowrap px-3 py-3 font-medium transition-colors duration-150 md:py-2 ${tab === t ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'}`}>
             {t}
           </button>
         ))}
+        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 bg-accent transition-[transform,width] duration-300 ease-(--ease-out-expo)"
+          style={{ width: bar.width, transform: `translateX(${bar.left}px)` }} />
       </div>
 
-      <main id="view" role="tabpanel" aria-labelledby={`tab-${TABS.indexOf(tab)}`} tabIndex={-1} className="flex-1 pb-12 outline-none">
+      <main id="view" role="tabpanel" aria-labelledby={`tab-${TABS.indexOf(tab)}`} tabIndex={-1} key={tab} className="animate-enter flex-1 pb-12 outline-none">
         {error ? <ErrorBox message={error} />
           : !base ? (events.data && !list.length) || (sessions.data && !codes.length)
             ? <Empty>No sessions available.</Empty>

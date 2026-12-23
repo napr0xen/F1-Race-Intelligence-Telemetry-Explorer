@@ -17,6 +17,8 @@ const plotly = () => (loading ??= import('plotly.js-dist-min').then((m) => m.def
 export default function Chart({ data, layout, title }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
+  // Redraw only when the content changes, not on every parent render (hover state re-renders pages often).
+  const key = JSON.stringify([data, layout])
   useEffect(() => {
     const el = ref.current!
     let live = true
@@ -34,10 +36,11 @@ export default function Chart({ data, layout, title }: Props) {
         ...layout,
         xaxis: { ...axis, ...layout.xaxis, title: { ...axisTitle, ...layout.xaxis?.title } },
         yaxis: { ...axis, ...layout.yaxis, title: { ...axisTitle, ...layout.yaxis?.title } },
-      }, { responsive: true, displaylogo: false })
+      }, { responsive: true, displaylogo: false, displayModeBar: window.matchMedia?.('(max-width: 767px)').matches ? false : 'hover' })
     })
     return () => { live = false }
-  }, [data, layout])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for data and layout
+  }, [key])
 
   useEffect(() => {
     const el = ref.current!

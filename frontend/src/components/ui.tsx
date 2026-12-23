@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import type { Fetched } from '../services/api'
+import { COMPOUNDS } from './charts'
 
 export function Select({ label, value, onChange, options, disabled, className = '' }: {
   label: string; value: string | number; onChange: (v: string) => void
@@ -56,7 +57,24 @@ export function Load<T>({ state, children }: { state: Fetched<T>; children: (dat
 const NUMBER = /^[+\-−]?\d[\d:.,]*(-\d+)?(\s?s)?$|^—$/
 const isNumeric = (c: ReactNode) => typeof c === 'number' || (typeof c === 'string' && NUMBER.test(c))
 
-export function Table({ title, head, rows, scroll = true }: { title: string; head: string[]; rows: ReactNode[][]; scroll?: boolean }) {
+/** Tyre compound as a small ring with its initial, followed by the name. */
+export const Tyre = ({ compound }: { compound: string | null }) => {
+  if (!compound) return <>—</>
+  const color = COMPOUNDS[compound] ?? '#71717a'
+  return (
+    <span className="inline-flex items-center gap-2">
+      <svg aria-hidden viewBox="0 0 16 16" width="16" height="16" className="shrink-0">
+        <circle cx="8" cy="8" r="6" fill="none" stroke={color} strokeWidth="2.5" />
+        <circle cx="8" cy="8" r="2" fill="#3a3a40" />
+      </svg>
+      {compound}
+    </span>
+  )
+}
+
+export function Table({ title, head, rows, scroll = true, onRowHover }: {
+  title: string; head: string[]; rows: ReactNode[][]; scroll?: boolean; onRowHover?: (row: number | null) => void
+}) {
   // Columns whose every cell is a figure are right-aligned so digits line up.
   const right = head.map((_, j) => rows.length > 0 && rows.every((r) => isNumeric(r[j])))
   return (
@@ -70,7 +88,7 @@ export function Table({ title, head, rows, scroll = true }: { title: string; hea
             </thead>
             <tbody>
               {rows.map((row, i) => (
-                <tr key={i} className="h-9 border-t border-zinc-800/80 transition-colors duration-150 hover:bg-zinc-800/40">
+                <tr key={i} onMouseEnter={() => onRowHover?.(i)} onMouseLeave={() => onRowHover?.(null)} className="h-9 border-t border-zinc-800/80 transition-colors duration-150 hover:bg-zinc-800/40">
                   {row.map((cell, j) => <td key={j} className={`px-4 ${right[j] ? 'text-right' : ''}`}>{cell}</td>)}
                 </tr>
               ))}

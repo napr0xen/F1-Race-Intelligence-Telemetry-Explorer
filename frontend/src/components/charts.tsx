@@ -20,11 +20,12 @@ export const COMPOUNDS: Record<string, string> = { SOFT: '#ef4444', MEDIUM: '#fa
 
 const lapAxis: Partial<Layout> = { xaxis: { title: { text: 'Lap' } } }
 
-export function LapTimeChart({ laps, series, height }: { laps: Lap[]; series: Line[]; height?: number }) {
+export function LapTimeChart({ laps, series, height, highlight }: { laps: Lap[]; series: Line[]; height?: number; highlight?: string | null }) {
   const data: Data[] = series.map((s) => {
     const own = laps.filter((l) => l.driver === s.code)
     return {
-      name: s.code, type: 'scatter', mode: 'lines', line: { color: s.color, dash: s.dash },
+      name: s.code, type: 'scatter', mode: 'lines', line: { color: s.color, dash: s.dash, width: highlight === s.code ? 3 : 2 },
+      opacity: highlight && highlight !== s.code ? 0.2 : 1,
       x: own.map((l) => l.lap), y: own.map((l) => l.time), text: own.map((l) => formatTime(l.time)),
       hovertemplate: 'Lap %{x}: %{text}',
     }
