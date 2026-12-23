@@ -20,7 +20,7 @@ export const COMPOUNDS: Record<string, string> = { SOFT: '#ef4444', MEDIUM: '#fa
 
 const lapAxis: Partial<Layout> = { xaxis: { title: { text: 'Lap' } } }
 
-export function LapTimeChart({ laps, series }: { laps: Lap[]; series: Line[] }) {
+export function LapTimeChart({ laps, series, height }: { laps: Lap[]; series: Line[]; height?: number }) {
   const data: Data[] = series.map((s) => {
     const own = laps.filter((l) => l.driver === s.code)
     return {
@@ -29,7 +29,7 @@ export function LapTimeChart({ laps, series }: { laps: Lap[]; series: Line[] }) 
       hovertemplate: 'Lap %{x}: %{text}',
     }
   })
-  return <Chart title="Lap-time progression" data={data} layout={{ ...lapAxis, yaxis: { title: { text: 'Lap time (s)' } } }} />
+  return <Chart title="Lap-time progression" data={data} layout={{ ...lapAxis, ...(height ? { height } : {}), yaxis: { title: { text: 'Lap time (s)' } } }} />
 }
 
 export function PositionChart({ laps, series }: { laps: Lap[]; series: Line[] }) {

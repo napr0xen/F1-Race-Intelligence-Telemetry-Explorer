@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useFetch } from './services/api'
 import type { Event, Overview, Session } from './types/api'
-import { Empty, ErrorBox, Select } from './components/ui'
+import { Empty, ErrorBox, Notice, Select } from './components/ui'
 import RaceOverview from './pages/RaceOverview'
 import LapExplorer from './pages/LapExplorer'
 import DriverComparison from './pages/DriverComparison'
@@ -28,11 +28,14 @@ export default function App() {
 
   const error = seasons.error ?? events.error ?? sessions.error
   const message = overview.data?.meta.message
+  const event = overview.data?.event
+  const sessionName = codes.find((s) => s.code === code)?.name
+  const where = [event?.circuit, event?.date, sessionName].filter(Boolean).join(' · ')
 
   return (
-    <div className="mx-auto max-w-7xl p-3 md:p-5">
-      <header className="flex flex-wrap items-end gap-3 border-b-2 border-red-600 pb-3">
-        <h1 className="mr-auto text-2xl font-black italic">Apex<span className="text-red-500">Lap</span></h1>
+    <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col px-4 md:px-8">
+      <header className="flex flex-wrap items-end gap-x-3 gap-y-2 border-b border-zinc-800 py-4">
+        <div className="mr-auto text-lg font-semibold tracking-tight">Apex<span className="text-accent">Lap</span></div>
         <Select label="Season" value={year ?? ''} disabled={!seasons.data}
           onChange={(v) => { setYear(Number(v)); setRound(undefined); setCode(undefined) }}
           options={(seasons.data?.seasons ?? []).map((y) => ({ value: y, label: String(y) }))} />
@@ -42,29 +45,41 @@ export default function App() {
         <Select label="Session" value={code ?? ''} disabled={!sessions.data} onChange={setCode}
           options={codes.map((s) => ({ value: s.code, label: s.name }))} />
       </header>
-      {events.data && <p className="mt-1 text-right text-xs text-zinc-500">{list.filter((e) => e.cached).length} of {list.length} events cached locally</p>}
-      {message && <p role="status" className="mt-3 rounded border border-amber-700 bg-amber-950/40 p-3 text-amber-200">{message}</p>}
 
-      <div role="tablist" aria-label="Views" className="my-3 flex gap-1 overflow-x-auto border-b border-zinc-800">
+      <div className="pt-6 pb-4">
+        <h1 className="text-3xl leading-9 font-medium tracking-tight">{event?.name ?? DASH_TITLE}</h1>
+        <p className="mt-1 text-zinc-400">
+          {where || 'Choose a season, Grand Prix and session'}
+          {events.data && <span className="text-zinc-500"> · {list.filter((e) => e.cached).length} of {list.length} events cached locally</span>}
+        </p>
+      </div>
+      {message && <div className="mb-4"><Notice>{message}</Notice></div>}
+
+      <div role="tablist" aria-label="Views" className="mb-5 flex gap-1 overflow-x-auto border-b border-zinc-800 [scrollbar-width:none]">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`whitespace-nowrap border-b-2 px-3 py-2 font-medium ${tab === t ? 'border-red-500 text-white' : 'border-transparent text-zinc-400'}`}>
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 font-medium transition-colors duration-150 ${tab === t ? 'border-accent text-zinc-100' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}>
             {t}
           </button>
         ))}
       </div>
 
-      <main role="tabpanel" aria-label={tab}>
+      <main role="tabpanel" aria-label={tab} className="flex-1 pb-12">
         {error ? <ErrorBox message={error} />
           : !base ? (events.data && !list.length) || (sessions.data && !codes.length)
             ? <Empty>No sessions available.</Empty>
-            : <p role="status" className="p-4 text-zinc-400">Loading…</p>
+            : <Empty>Loading…</Empty>
           // Keyed by session so page-level selections reset with it.
           : tab === 'Race Overview' ? <RaceOverview key={base} base={base} overview={overview} />
           : tab === 'Lap Explorer' ? <LapExplorer key={base} base={base} />
           : tab === 'Driver Comparison' ? <DriverComparison key={base} base={base} />
-          : <TyreIntelligence key={base} base={base} event={overview.data?.event.name} />}
+          : <TyreIntelligence key={base} base={base} />}
       </main>
+      <footer className="border-t border-zinc-800 py-4 text-xs text-zinc-500">
+        Race data from FastF1. ApexLap is an unofficial project and is not affiliated with Formula 1.
+      </footer>
     </div>
   )
 }
+
+const DASH_TITLE = 'ApexLap'

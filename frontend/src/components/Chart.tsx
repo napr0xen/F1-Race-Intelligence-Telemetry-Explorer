@@ -3,7 +3,12 @@ import type { Data, Layout } from 'plotly.js-dist-min'
 
 interface Props { data: Data[]; layout: Partial<Layout>; title: string }
 
-const axis = { gridcolor: '#27272a', zerolinecolor: '#3f3f46' }
+const FONT = "'Geist Variable', system-ui, sans-serif"
+const axis = {
+  gridcolor: 'rgba(237,237,239,0.07)', zerolinecolor: 'rgba(237,237,239,0.2)', linecolor: 'rgba(237,237,239,0.12)',
+  tickfont: { color: '#85858b', size: 11 }, automargin: true,
+}
+const axisTitle = { font: { color: '#a1a1a6', size: 11 } }
 
 // Loaded on demand (large, needs a real browser). One shared promise keeps draw and purge in call order.
 let loading: Promise<typeof import('plotly.js-dist-min')['default']> | undefined
@@ -19,14 +24,16 @@ export default function Chart({ data, layout, title }: Props) {
       if (!live) return
       P.react(el, data, {
         height: 300,
-        margin: { l: 56, r: 12, t: 8, b: 40 },
+        margin: { l: 48, r: 8, t: 28, b: 36 },
         paper_bgcolor: 'transparent',
         plot_bgcolor: 'transparent',
-        font: { color: '#d4d4d8', size: 11 },
-        legend: { orientation: 'h', y: -0.2 },
+        font: { family: FONT, color: '#c9c9cd', size: 12 },
+        legend: { orientation: 'h', x: 0, y: 1, yanchor: 'bottom', font: { size: 11, color: '#a1a1a6' } },
+        hoverlabel: { bgcolor: '#232326', bordercolor: '#3a3a40', font: { family: FONT, color: '#ededef', size: 12 } },
+        modebar: { bgcolor: 'transparent', color: '#85858b', activecolor: '#ededef' },
         ...layout,
-        xaxis: { ...axis, ...layout.xaxis },
-        yaxis: { ...axis, ...layout.yaxis },
+        xaxis: { ...axis, ...layout.xaxis, title: { ...axisTitle, ...layout.xaxis?.title } },
+        yaxis: { ...axis, ...layout.yaxis, title: { ...axisTitle, ...layout.yaxis?.title } },
       }, { responsive: true, displaylogo: false })
     })
     return () => { live = false }
@@ -38,8 +45,8 @@ export default function Chart({ data, layout, title }: Props) {
   }, [])
 
   return (
-    <figure className="min-w-0 rounded border border-zinc-800 bg-zinc-900/60 p-3">
-      <figcaption className="mb-1 font-semibold">{title}</figcaption>
+    <figure className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <figcaption className="mb-1 text-sm font-medium">{title}</figcaption>
       <div ref={ref} role="img" aria-label={title} className="h-[300px]" />
     </figure>
   )

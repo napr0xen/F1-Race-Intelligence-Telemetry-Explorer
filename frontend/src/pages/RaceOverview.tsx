@@ -1,9 +1,18 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useFetch, type Fetched } from '../services/api'
 import { formatTime, mean, orDash } from '../services/format'
 import type { Drivers, Laps, Overview } from '../types/api'
-import { Card, Load, Table, TeamName } from '../components/ui'
+import { Card, Facts, Load, Table, TeamName } from '../components/ui'
 import { LapTimeChart, PaceChart, lines } from '../components/charts'
+
+const GREY = '#a1a1aa'
+
+/** Waits for both fetches; the classification above never depends on them. */
+function Both({ drivers, laps, children }: {
+  drivers: Fetched<Drivers>; laps: Fetched<Laps>; children: (drivers: Drivers['drivers'], laps: Laps['laps']) => ReactNode
+}) {
+  return <Load state={drivers}>{(d) => <Load state={laps}>{(l) => children(d.drivers, l.laps)}</Load>}</Load>
+}
 
 export default function RaceOverview({ base, overview }: { base: string; overview: Fetched<Overview> }) {
   const drivers = useFetch<Drivers>(`${base}/drivers`)
@@ -12,72 +21,83 @@ export default function RaceOverview({ base, overview }: { base: string; overvie
 
   return (
     <Load state={overview}>
-      {({ event, classification }) => (
-        <div className="grid gap-4">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Card label="Grand Prix" value={event.name} />
-            <Card label="Circuit" value={orDash(event.circuit)} />
-            <Card label="Date" value={orDash(event.date)} />
-            <Card label="Total laps" value={orDash(event.total_laps)} />
-            <Card label="Winner" value={orDash(event.winner)} />
-            <Card label="Fastest lap" value={event.fastest_lap
-              ? `${event.fastest_lap.driver} ${formatTime(event.fastest_lap.time)} (lap ${event.fastest_lap.lap})`
-              : orDash(null)} />
-            <Card label="Classified drivers" value={event.classified_drivers} />
-          </div>
-          <Table
-            title="Classification"
-            head={['Pos', 'Driver', 'Constructor', 'Grid', 'Status', 'Points', 'Best lap']}
-            rows={classification.map((r) => [
-              r.position ?? orDash(r.classified_position),
-              <><b>{r.driver}</b> <span className="text-zinc-400">{r.name}</span></>,
-              <TeamName name={r.team} color={r.team_color} />,
-              orDash(r.grid), orDash(r.status), orDash(r.points), formatTime(r.best_lap),
-            ])}
-          />
-          <Load state={drivers}>
-            {({ drivers: list }) => {
-              const order = [...list].sort((a, b) => (a.position ?? 99) - (b.position ?? 99))
-              const selected = picked ?? order.slice(0, 5).map((d) => d.code)
-              return (
-                <Load state={laps}>
-                  {({ laps: all }) => {
-                    const teams = [...new Set(order.map((d) => d.team))]
-                    return (
-                      <>
-                        <div role="group" aria-label="Drivers in lap-time chart" className="flex flex-wrap gap-1">
+      {({ event, classification }) => {
+        const fastest = event.fastest_lap
+        const winner = classification.find((r) => r.driver === event.winner)
+        return (
+          <div className="grid gap-5">
+            <Facts cols={4}>
+              <Card label="Winner" value={winner?.name ?? orDash(event.winner)} note={winner?.team} />
+              <Card label="Fastest lap"
+                value={fastest ? <span className="text-fastest">{formatTime(fastest.time)}</span> : orDash(null)}
+                note={fastest ? `${fastest.driver} · lap ${fastest.lap}` : undefined} />
+              <Card label="Distance" value={event.total_laps == null ? orDash(null) : `${event.total_laps} laps`} />
+              <Card label="Classified" value={event.classified_drivers} note={`of ${classification.length} entries`} />
+            </Facts>
+
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+              <div className="grid gap-2">
+                <Table
+                  title="Classification" scroll={false}
+                  head={['Pos', 'Driver', 'Constructor', 'Grid', 'Status', 'Points', 'Best lap']}
+                  rows={classification.map((r) => [
+                    r.position ?? orDash(r.classified_position),
+                    <><b className="font-medium">{r.driver}</b> <span className="text-zinc-400">{r.name}</span></>,
+                    <TeamName name={r.team} color={r.team_color} />,
+                    orDash(r.grid), orDash(r.status), orDash(r.points),
+                    fastest && r.driver === fastest.driver && r.best_lap === fastest.time
+                      ? <span className="text-fastest">{formatTime(r.best_lap)}</span> : formatTime(r.best_lap),
+                  ])}
+                />
+                {fastest && <p className="px-1 text-xs text-zinc-500">Purple marks the fastest lap of the session.</p>}
+              </div>
+              <Both drivers={drivers} laps={laps}>
+                {(list, all) => {
+                  const order = [...list].sort((a, b) => (a.position ?? 99) - (b.position ?? 99))
+                  const selected = picked ?? order.slice(0, 5).map((d) => d.code)
+                  const teams = [...new Set(order.map((d) => d.team))]
+                  return (
+                    <div className="grid gap-5">
+                      <div className="grid gap-3">
+                        <div role="group" aria-label="Drivers in lap-time chart" className="flex flex-wrap gap-1.5">
                           {order.map((d) => {
                             const on = selected.includes(d.code)
                             return (
                               <button key={d.code} type="button" aria-pressed={on}
                                 onClick={() => setPicked(on ? selected.filter((c) => c !== d.code) : [...selected, d.code])}
-                                className={`rounded border px-2 py-0.5 ${on ? 'border-red-600 bg-red-950/60' : 'border-zinc-800 text-zinc-400'}`}>
+                                className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors duration-150 ${on ? 'border-zinc-600 bg-zinc-800 text-zinc-100' : 'border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'}`}>
+                                <span aria-hidden className="size-1.5 rounded-[1px]" style={{ background: d.team_color ?? GREY }} />
                                 {d.code}
                               </button>
                             )
                           })}
                         </div>
-                        <LapTimeChart laps={all} series={lines(selected, list)} />
-                        <div className="grid gap-4 lg:grid-cols-2">
-                          <PaceChart title="Driver best and average lap" labels={order.map((d) => d.code)} series={[
-                            { name: 'Best', values: order.map((d) => d.best_lap), color: order.map((d) => d.team_color ?? '#a1a1aa'), symbol: 'circle' },
-                            { name: 'Average (valid laps)', values: order.map((d) => d.avg_lap), color: order.map((d) => d.team_color ?? '#a1a1aa'), symbol: 'diamond-open' },
-                          ]} />
-                          <PaceChart title="Constructor average pace" labels={teams} series={[{
-                            name: 'Average valid lap', symbol: 'square',
-                            values: teams.map((t) => mean(all.filter((l) => l.team === t && l.valid).map((l) => l.time))),
-                            color: teams.map((t) => order.find((d) => d.team === t)?.team_color ?? '#a1a1aa'),
-                          }]} />
-                        </div>
-                      </>
-                    )
-                  }}
-                </Load>
-              )
-            }}
-          </Load>
-        </div>
-      )}
+                        <LapTimeChart laps={all} series={lines(selected, list)} height={360} />
+                      </div>
+                      <PaceChart title="Constructor average pace" labels={teams} series={[{
+                        name: 'Average valid lap', symbol: 'square',
+                        values: teams.map((t) => mean(all.filter((l) => l.team === t && l.valid).map((l) => l.time))),
+                        color: teams.map((t) => order.find((d) => d.team === t)?.team_color ?? GREY),
+                      }]} />
+                    </div>
+                  )
+                }}
+              </Both>
+            </div>
+            <Both drivers={drivers} laps={laps}>
+              {(list) => {
+                const order = [...list].sort((a, b) => (a.position ?? 99) - (b.position ?? 99))
+                return (
+                  <PaceChart title="Driver best and average lap" labels={order.map((d) => d.code)} series={[
+                    { name: 'Best', values: order.map((d) => d.best_lap), color: order.map((d) => d.team_color ?? GREY), symbol: 'circle' },
+                    { name: 'Average (valid laps)', values: order.map((d) => d.avg_lap), color: order.map((d) => d.team_color ?? GREY), symbol: 'diamond-open' },
+                  ]} />
+                )
+              }}
+            </Both>
+          </div>
+        )
+      }}
     </Load>
   )
 }

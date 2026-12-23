@@ -5,7 +5,7 @@ import { DASH, formatTime, orDash } from '../services/format'
 import type { ModelInfo, TyreAnalysis, TyreComparison, TyrePredictions, TyreStint } from '../types/api'
 import Chart from '../components/Chart'
 import { COMPOUNDS } from '../components/charts'
-import { Card, Empty, Load, Select, Table, TeamName } from '../components/ui'
+import { Card, Empty, Facts, Load, Notice, Select, Table, TeamName } from '../components/ui'
 
 const DRY = ['SOFT', 'MEDIUM', 'HARD']
 // Fixed palette: team colours would make teammates indistinguishable.
@@ -23,16 +23,14 @@ const PENALTY_AXES = {
   yaxis: { title: { text: 'Estimated Lap-Time Penalty (Seconds)', font: { size: 9 } } },
 }
 
-const Warning = ({ text }: { text: string }) => (
-  <p role="status" className="rounded border border-amber-700 bg-amber-950/40 p-3 text-amber-200">{text}</p>
-)
+const Warning = ({ text }: { text: string }) => <Notice>{text}</Notice>
 
-export default function TyreIntelligence({ base, event }: { base: string; event?: string }) {
+export default function TyreIntelligence({ base }: { base: string }) {
   const analysis = useFetch<TyreAnalysis>(`${base}/tyre-analysis`)
-  return <Load state={analysis}>{(a) => <Tyres base={base} event={event} data={a} />}</Load>
+  return <Load state={analysis}>{(a) => <Tyres base={base} data={a} />}</Load>
 }
 
-function Tyres({ base, event, data }: { base: string; event?: string; data: TyreAnalysis }) {
+function Tyres({ base, data }: { base: string; data: TyreAnalysis }) {
   const { model, meta, stints, curves } = data
   const codes = [...new Set(stints.map((s) => s.driver))]
   const [driverChoice, setDriver] = useState<string>()
@@ -69,7 +67,7 @@ function Tyres({ base, event, data }: { base: string; event?: string; data: Tyre
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-zinc-400">
+      <p className="max-w-3xl text-zinc-400">
         Degradation figures are model estimates of the effect of tyre age on pace, not measured tyre wear. Negative values are shown as they are. Observed penalty is measured from each stint's first
         clean laps and the predicted curve from tyre age 1, so the two can be offset.
       </p>
@@ -88,8 +86,7 @@ function Tyres({ base, event, data }: { base: string; event?: string; data: Tyre
           options={['All', ...DRY].map((c) => ({ value: c, label: c }))} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Card label="Grand Prix" value={orDash(event)} />
+      <Facts cols={4}>
         <Card label="Driver" value={driver} />
         <Card label="Constructor" value={<TeamName name={stint.team} color={stint.team_color} />} />
         <Card label="Compound" value={orDash(stint.compound)} />
@@ -98,7 +95,7 @@ function Tyres({ base, event, data }: { base: string; event?: string; data: Tyre
         <Card label="Est. degradation rate" value={num(stint.est_rate, ' s per lap of tyre age')} />
         <Card label="Est. cumulative pace penalty" value={num(stint.est_penalty, ' s')} />
         <Card label="Model quality" value={<Quality model={model} />} />
-      </div>
+      </Facts>
       {model.available && meta.in_training && <Warning text="The model was trained on this event, so its fit here overstates accuracy on unseen races." />}
       {!stint.supported && <Warning text="Insufficient data: this stint does not support estimates or predictions (wet tyres, too few clean laps, or unsupported compound)." />}
 
@@ -204,7 +201,7 @@ function Comparison({ base, codes }: { base: string; codes: string[] }) {
           {codes.map((c) => {
             const on = selected.includes(c)
             return (
-              <label key={c} className="flex items-center gap-2 has-disabled:opacity-40">
+              <label key={c} className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors duration-150 hover:bg-zinc-800/60 has-disabled:opacity-40">
                 <input type="checkbox" className="accent-red-600" checked={on} disabled={!on && selected.length >= 4}
                   onChange={() => setSelected(on ? selected.filter((x) => x !== c) : [...selected, c])} />
                 {c}

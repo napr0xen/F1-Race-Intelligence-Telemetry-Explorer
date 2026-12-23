@@ -39,7 +39,7 @@ function Comparison({ base, info, laps }: { base: string; info: Drivers; laps: L
               {info.drivers.filter((d) => d.team === t.name).map((d) => {
                 const on = selected.includes(d.code)
                 return (
-                  <label key={d.code} className="flex items-center gap-2 has-disabled:opacity-40">
+                  <label key={d.code} className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors duration-150 hover:bg-zinc-800/60 has-disabled:opacity-40">
                     <input type="checkbox" className="accent-red-600" checked={on} disabled={!on && selected.length >= 4}
                       onChange={() => setSelected(on ? selected.filter((c) => c !== d.code) : [...selected, d.code])} />
                     {d.code} <span className="truncate text-zinc-400">{d.name}</span>

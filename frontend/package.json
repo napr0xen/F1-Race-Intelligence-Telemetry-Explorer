@@ -9,6 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "plotly.js-dist-min": "^4.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

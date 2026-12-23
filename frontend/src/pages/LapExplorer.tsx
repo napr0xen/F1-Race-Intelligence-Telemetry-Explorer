@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useFetch } from '../services/api'
 import { formatTime, orDash } from '../services/format'
 import type { Driver, Drivers, Lap, Laps, Telemetry } from '../types/api'
-import { Card, Empty, Load, Select, Table, TeamName } from '../components/ui'
+import { Card, Empty, Facts, Load, Select, Table, TeamName } from '../components/ui'
 import { LapTimeChart, TelemetryCharts, lines } from '../components/charts'
 
 const LAP_HEAD = ['Lap', 'Time', 'S1', 'S2', 'S3', 'Compound', 'Tyre life', 'Stint', 'Pit']
@@ -53,13 +53,13 @@ function Explorer({ base, info, laps }: { base: string; info: Drivers; laps: Lap
 
       {driver && (
         <section aria-label="Driver summary" className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <Facts cols={5}>
             <Card label="Driver" value={driver.name} />
             <Card label="Code" value={driver.code} />
             <Card label="Team" value={<TeamName name={driver.team} color={driver.team_color} />} />
             <Card label="Final position" value={orDash(driver.position)} />
             <Card label="Best lap / avg valid" value={`${formatTime(driver.best_lap)} / ${formatTime(driver.avg_lap)}`} />
-          </div>
+          </Facts>
           <Table title={`${driver.code} lap by lap`} head={LAP_HEAD}
             rows={own.map((l) => [l.lap, formatTime(l.time), formatTime(l.s1), formatTime(l.s2), formatTime(l.s3),
               orDash(l.compound), orDash(l.tyre_life), orDash(l.stint), pit(l)])} />
