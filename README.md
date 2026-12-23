@@ -4,6 +4,14 @@ F1 race intelligence and telemetry explorer: browse a session, inspect it lap by
 
 > Unofficial project. FastF1 is a community project; neither it nor ApexLap is affiliated with Formula 1, the FIA or any team.
 
+## Demo
+
+![Tour of ApexLap: race overview, lap explorer, driver comparison, tyre intelligence](docs/demo/tour.gif)
+
+The captures show the 2021 Bahrain Grand Prix race, loaded from a local FastF1 cache. Full-size screenshots: [race overview](docs/demo/race-overview.png) · [lap explorer](docs/demo/lap-explorer.png) · [driver comparison](docs/demo/driver-comparison.png) · [tyre intelligence](docs/demo/tyre-intelligence.png)
+
+To run it, follow [Install](#install) and [Run](#run). Tyre Intelligence also needs a trained model, see [below](#tyre-intelligence-machine-learning).
+
 ## Features
 
 - **Race Overview**: summary, classification, lap-time progression, driver and constructor pace.
